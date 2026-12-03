@@ -4,13 +4,15 @@ import { Platform } from 'react-native';
 
 import { categoria, categoriasComLimite } from './categorias';
 import { deISO } from './datas';
-import { definicoesDeLimites, listarFontes, listarLimites, listarRelatorios, listarTransacoes, salvarRelatorio } from './db';
+import { definicoesDeLimites, listarContas, listarFontes, listarLimites, listarRelatorios, listarTransacoes, salvarRelatorio } from './db';
 import { formatarReais } from './dinheiro';
 import { CANAL_NOTIFICACOES, HORA_AVISO, IMEDIATA } from './notificacoes';
 import {
   calcularOrcamento,
   cicloDe,
+  descreverUso,
   resumoVespera,
+  tituloEstouro,
   transicoesDeAlerta,
   type DefinicaoLimite,
   type EstadoLimite,
@@ -31,8 +33,15 @@ export async function carregarOrcamento(deslocamento = 0, hoje = new Date()): Pr
   const limites = definicoesDeLimites(limitesLista);
   if (!principal) return { orcamento: null, principal: null, limites };
   const ciclo = cicloDe(hoje, principal.dia_recebimento, deslocamento);
-  const transacoes = await listarTransacoes(ciclo.inicio, ciclo.fim);
+  // Contas pendentes que vencem até o fim do ciclo ficam reservadas no limite (decisão de 03/12/2026).
+  // Ciclos já encerrados (deslocamento < 0) usam só o que foi gasto; no ciclo atual entram também as atrasadas.
+  const [transacoes, pendentes] = await Promise.all([
+    listarTransacoes(ciclo.inicio, ciclo.fim),
+    deslocamento < 0 ? Promise.resolve([]) : listarContas({ status: 'pendente', ate: ciclo.fim }),
+  ]);
+  const contasAVencer = deslocamento === 0 ? pendentes : pendentes.filter((c) => c.vencimento >= ciclo.inicio);
   const orcamento = calcularOrcamento({
+    contasAVencer,
     ciclo,
     rendaPrincipal_centavos: principal.valor_centavos,
     transacoes,
@@ -69,12 +78,12 @@ export async function verificarAlertasLimite(o: Orcamento) {
     const conteudo =
       i.estado === 'ultrapassado'
         ? {
-            title: `${nome}: limite ultrapassado`,
-            body: `Você gastou ${formatarReais(i.gasto_centavos)} de ${formatarReais(i.limite_centavos)} — ${formatarReais(-i.saldo_centavos)} acima do limite.`,
+            title: tituloEstouro(i),
+            body: `${descreverUso(i)} para um limite de ${formatarReais(i.limite_centavos)} — ${formatarReais(-i.saldo_centavos)} acima.`,
           }
         : {
             title: `${nome}: limite quase no fim`,
-            body: `${Math.floor(i.percentual * 100)}% usado (${formatarReais(i.gasto_centavos)} de ${formatarReais(i.limite_centavos)}). Restam ${formatarReais(i.saldo_centavos)} até ${deISO(o.ciclo.fim).toLocaleDateString('pt-BR')}.`,
+            body: `${Math.floor(i.percentual * 100)}% do limite de ${formatarReais(i.limite_centavos)} usado (${descreverUso(i).replace('Gasto de ', 'gasto de ')}). Restam ${formatarReais(i.saldo_centavos)} até ${deISO(o.ciclo.fim).toLocaleDateString('pt-BR')}.`,
           };
     await Notifications.scheduleNotificationAsync({
       content: { ...conteudo, data: { tipo: 'limite', categoria: i.categoria } },

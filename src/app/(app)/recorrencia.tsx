@@ -53,6 +53,7 @@ export default function FormRecorrencia() {
     if (!ini) return setErro('Data de início inválida.');
     const f = fim.trim() ? lerDataBR(fim) : null;
     if (fim.trim() && !f) return setErro('Data de término inválida.');
+    if (f && f < ini) return setErro('O término não pode ser antes do início.');
     setSalvando(true);
     try {
       await salvarRecorrencia({ id, descricao: descricao.trim(), valor_centavos: centavos, dia_vencimento: d, categoria: cat, inicio: ini, fim: f, ativa });
@@ -78,7 +79,7 @@ export default function FormRecorrencia() {
         keyboardType="number-pad"
         ajuda="Para contas que variam (luz, água), use um valor estimado; ao pagar você informa o valor real."
       />
-      <Campo rotulo="Dia do vencimento" value={dia} onChangeText={(t) => setDia(t.replace(/\D/g, '').slice(0, 2))} keyboardType="number-pad" />
+      <Campo rotulo="Dia do vencimento" termo="vencimento" value={dia} onChangeText={(t) => setDia(t.replace(/\D/g, '').slice(0, 2))} keyboardType="number-pad" />
       <Campo rotulo="Início" value={inicio} onChangeText={(t) => setInicio(mascaraData(t))} keyboardType="number-pad" />
       <Campo rotulo="Término (opcional)" value={fim} onChangeText={(t) => setFim(mascaraData(t))} keyboardType="number-pad" placeholder="dd/mm/aaaa" />
       <SeletorCategoria tipo="despesa" valor={cat} aoMudar={setCat} />

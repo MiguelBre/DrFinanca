@@ -5,6 +5,7 @@ import { Alert, Pressable, Text, View } from 'react-native';
 import { CampoLimite, definicaoDeEntrada, descreverDefinicao, entradaDeDefinicao, type EntradaLimite } from '@/components/CampoLimite';
 import { LinhaLimite } from '@/components/LinhaLimite';
 import {
+  Ajuda,
   Aviso,
   Botao,
   Cartao,
@@ -19,6 +20,7 @@ import {
   Vazio,
 } from '@/components/ui';
 import { Espaco } from '@/constants/theme';
+import type { TermoId } from '@/lib/glossario';
 import { useCores } from '@/lib/tema';
 import { categoria, todasCategorias } from '@/lib/categorias';
 import { useCategorias } from '@/lib/categoriasContexto';
@@ -97,8 +99,8 @@ export default function OrcamentoTela() {
   if (dados && !dados.principal) {
     return (
       <Tela atualizando={atualizando} aoAtualizar={recarregar}>
-        <Titulo>Orçamento</Titulo>
-        <Aviso tipo="alerta" titulo="Cadastre sua renda principal">
+        <Titulo termo="orcamento">Orçamento</Titulo>
+        <Aviso tipo="alerta" titulo="Cadastre sua renda principal" termo="renda_principal">
           O orçamento funciona por ciclo de pagamento: do dia em que você recebe até a véspera do próximo. Cadastre a
           renda (ex.: salário) para começar.
         </Aviso>
@@ -111,33 +113,47 @@ export default function OrcamentoTela() {
 
   return (
     <Tela atualizando={atualizando} aoAtualizar={recarregar}>
-      <Titulo>Orçamento</Titulo>
+      <Titulo termo="orcamento">Orçamento</Titulo>
       {erro && <Aviso tipo="perigo">{erro}</Aviso>}
 
       {o && (
         <>
           <Cartao style={{ backgroundColor: Cores.primaria, borderColor: Cores.primaria }}>
-            <Text style={{ color: '#ffffffcc', fontSize: 12 }}>Ciclo {rotuloCiclo(o.ciclo)}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Text style={{ color: '#ffffffcc', fontSize: 12 }}>Ciclo {rotuloCiclo(o.ciclo)}</Text>
+              <Ajuda termo="ciclo" cor="#fff" tamanho={13} />
+            </View>
             <Text style={{ color: '#fff', fontSize: 13, marginTop: 2 }}>
               Próximo pagamento: {formatarData(o.ciclo.proximoPagamento)} · resumo na véspera
             </Text>
             <View style={{ flexDirection: 'row', marginTop: Espaco.md, gap: Espaco.md }}>
-              <Numero rotulo="Renda do ciclo" valor={o.renda_centavos} />
+              <Numero rotulo="Renda do ciclo" termo="renda_ciclo" valor={o.renda_centavos} />
               <Numero rotulo="Gasto" valor={o.gasto_centavos} />
             </View>
             <View style={{ flexDirection: 'row', marginTop: Espaco.sm, gap: Espaco.md }}>
-              <Numero rotulo="Não atribuído" valor={o.nao_atribuido_centavos} destaque={o.nao_atribuido_centavos !== 0} />
-              <Numero rotulo="Sobra dos limites" valor={o.sobra_centavos} />
+              <Numero rotulo="Não atribuído" termo="nao_atribuido" valor={o.nao_atribuido_centavos} destaque={o.nao_atribuido_centavos !== 0} />
+              <Numero rotulo="Sobra dos limites" termo="sobra" valor={o.sobra_centavos} />
             </View>
+            {o.a_vencer_centavos > 0 && (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: Espaco.sm }}>
+                <Text style={{ color: '#ffffffcc', fontSize: 11, flexShrink: 1 }}>
+                  {formatarReais(o.a_vencer_centavos)} em contas a vencer no ciclo já estão reservados nos limites.
+                </Text>
+                <Ajuda termo="a_vencer" cor="#fff" tamanho={13} />
+              </View>
+            )}
             {o.extras_centavos > 0 && (
-              <Text style={{ color: '#ffffffcc', fontSize: 11, marginTop: Espaco.sm }}>
-                Inclui {formatarReais(o.extras_centavos)} de receitas extras neste ciclo.
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: Espaco.sm }}>
+                <Text style={{ color: '#ffffffcc', fontSize: 11, flexShrink: 1 }}>
+                  Inclui {formatarReais(o.extras_centavos)} de receitas extras neste ciclo.
+                </Text>
+                <Ajuda termo="renda_extra" cor="#fff" tamanho={13} />
+              </View>
             )}
           </Cartao>
 
           {sugestoes.map((s) => (
-            <Aviso key={s.id} tipo={s.nivel} titulo={s.titulo}>
+            <Aviso key={s.id} tipo={s.nivel} titulo={s.titulo} termo={s.id === 'sem-limite' ? 'limite' : s.id === 'nao-atribuido' || s.id === 'atribuido-demais' ? 'nao_atribuido' : undefined}>
               <Text style={{ color: Cores.texto }}>{s.texto}</Text>
               {s.acoes.length > 0 && (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Espaco.sm, marginTop: Espaco.sm }}>
@@ -156,7 +172,7 @@ export default function OrcamentoTela() {
           ))}
 
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Subtitulo>Limites por categoria</Subtitulo>
+            <Subtitulo termo="limite">Limites por categoria</Subtitulo>
             <Botao titulo="Categorias" variante="texto" icone="shape" style={{ minHeight: 0 }} aoTocar={() => router.push('/categorias')} />
           </View>
 
@@ -209,10 +225,13 @@ export default function OrcamentoTela() {
   );
 }
 
-function Numero({ rotulo, valor, destaque }: { rotulo: string; valor: number; destaque?: boolean }) {
+function Numero({ rotulo, valor, destaque, termo }: { rotulo: string; valor: number; destaque?: boolean; termo?: TermoId }) {
   return (
     <View style={{ flex: 1 }}>
-      <Text style={{ color: '#ffffffcc', fontSize: 12 }}>{rotulo}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        <Text style={{ color: '#ffffffcc', fontSize: 12 }}>{rotulo}</Text>
+        {termo && <Ajuda termo={termo} cor="#fff" tamanho={13} />}
+      </View>
       <Text style={{ color: destaque ? (valor < 0 ? '#FFD1D1' : '#FFF3C4') : '#fff', fontWeight: '700', fontSize: 16 }}>
         {formatarReais(valor)}
       </Text>

@@ -184,6 +184,39 @@ t('exemplo da equipe: R$ 4.000, limites somam R$ 3.850 → R$ 150 não atribuíd
   assert.match(r.corpo, /Não atribuído: R\$ 150,00/);
 });
 
+t('contas a vencer ficam reservadas no limite e entram nos alertas (03/12)', () => {
+  const ciclo = cicloDe(new Date(2026, 11, 3), 7); // 07/11 a 06/12
+  const base = {
+    ciclo,
+    rendaPrincipal_centavos: 400000,
+    transacoes: [trx('2026-11-20', 'despesa', 40000, 'lazer')],
+    limites: { lazer: 50000 },
+    categoriasDespesa: ['lazer'],
+  };
+  // YouTube Premium R$ 53,90 a vencer em Lazer
+  const o = calcularOrcamento({ ...base, contasAVencer: [{ categoria: 'lazer', valor_centavos: 5390 }] });
+  const lazer = o.itens[0];
+  assert.equal(lazer.gasto_centavos, 40000);
+  assert.equal(lazer.a_vencer_centavos, 5390);
+  assert.equal(lazer.saldo_centavos, 50000 - 40000 - 5390);
+  assert.equal(lazer.estado, 'perto'); // 453,90 / 500 = 91%; sem a reserva seria 80% exato
+  assert.equal(o.a_vencer_centavos, 5390);
+  assert.equal(o.sobra_centavos, 4610);
+  // sem contas a vencer, comportamento antigo
+  assert.equal(calcularOrcamento(base).itens[0].a_vencer_centavos, 0);
+  // a reserva pode estourar o limite antes de pagar: título diferente e ajuste sugerido = gasto + a vencer
+  const est = calcularOrcamento({ ...base, contasAVencer: [{ categoria: 'lazer', valor_centavos: 15000 }] });
+  assert.equal(est.itens[0].estado, 'ultrapassado');
+  const s = sugerirAjustes(est, []).find((x: any) => x.id === 'estouro-lazer')!;
+  assert.equal(s.titulo, 'Lazer: contas a vencer passam do limite');
+  assert.ok(s.texto.startsWith('Gasto de R$ 400,00 + R$ 150,00 a vencer para um limite de R$ 500,00'));
+  assert.equal(s.acoes[0].acao.novo_valor_centavos, 55000);
+  // categoria sem limite e sem gasto, mas com conta a vencer, aparece na lista
+  const sem = calcularOrcamento({ ...base, limites: {}, transacoes: [], contasAVencer: [{ categoria: 'lazer', valor_centavos: 5390 }] });
+  assert.equal(sem.itens.length, 1);
+  assert.deepEqual(sem.sem_limite, ['lazer']);
+});
+
 t('receita extra aumenta a renda do ciclo', () => {
   const o = calcularOrcamento({
     ciclo: cicloDe(new Date(2026, 10, 30), 7),

@@ -3,7 +3,7 @@ import { addDays, addMonths, subMonths } from 'date-fns';
 import { categoria, type Categoria } from './categorias';
 import { dataNoMes, formatarData, paraISO } from './datas';
 import { formatarReais } from './dinheiro';
-import type { DataISO, Transacao } from './types';
+import type { Conta, DataISO, Transacao } from './types';
 
 /**
  * ORIENTAÇÃO ORÇAMENTÁRIA (sessão 2 — ver docs/REQUISITOS.md, seção 5)
@@ -14,6 +14,10 @@ import type { DataISO, Transacao } from './types';
  *  - Não atribuído    = renda do ciclo − soma dos limites (orçamento base zero).
  *  - Sobra            = dinheiro NÃO GASTO de um limite (limite − gasto, quando positivo).
  *  - Ultrapassado     = gasto acima do limite (vale também para Investimento — resposta 6).
+ *  - A vencer         = contas a pagar pendentes da categoria com vencimento até o fim do ciclo
+ *                       (recorrentes, avulsas, parcelas; atrasadas também). Ficam RESERVADAS no limite
+ *                       desde o início do ciclo e os alertas consideram gasto + a vencer
+ *                       (decisão da equipe, 03/12/2026). Ao pagar, a conta vira gasto.
  *
  * Ciclo (resposta 8): do dia de recebimento da renda principal até a véspera do próximo.
  */
@@ -67,9 +71,11 @@ export interface ItemOrcamento {
   categoria: string;
   limite_centavos: number;
   gasto_centavos: number;
-  /** limite − gasto: positivo = sobra, negativo = ultrapassou */
+  /** contas pendentes da categoria que vencem até o fim do ciclo (reservadas no limite) */
+  a_vencer_centavos: number;
+  /** limite − gasto − a vencer: positivo = sobra, negativo = ultrapassou */
   saldo_centavos: number;
-  percentual: number; // gasto / limite (Infinity se limite 0 e houve gasto)
+  percentual: number; // (gasto + a vencer) / limite (Infinity se limite 0 e houve uso)
   estado: EstadoLimite;
   /** Se o limite foi definido em % da renda principal, qual %; senão null. */
   percentual_renda: number | null;
@@ -83,6 +89,7 @@ export interface Orcamento {
   atribuido_centavos: number;
   nao_atribuido_centavos: number;
   gasto_centavos: number;
+  a_vencer_centavos: number;
   sobra_centavos: number; // soma das sobras positivas
   excesso_centavos: number; // soma dos estouros
   itens: ItemOrcamento[];
@@ -101,6 +108,8 @@ export function calcularOrcamento(p: {
   transacoes: Transacao[]; // podem vir de fora do ciclo; são filtradas aqui
   limites: Record<string, DefinicaoLimite>; // categoria → centavos ou { percentual }
   categoriasDespesa: string[];
+  /** contas pendentes a reservar no limite; o chamador já filtra as do ciclo (padrão: nenhuma) */
+  contasAVencer?: Pick<Conta, 'categoria' | 'valor_centavos'>[];
 }): Orcamento {
   const limites: Record<string, number> = Object.fromEntries(
     Object.entries(p.limites).map(([c, d]) => [c, resolverLimite(d, p.rendaPrincipal_centavos)]),
@@ -115,25 +124,31 @@ export function calcularOrcamento(p: {
     gastos.set(t.categoria, (gastos.get(t.categoria) ?? 0) + t.valor_centavos);
   }
 
-  const cats = new Set([...p.categoriasDespesa, ...gastos.keys(), ...Object.keys(limites)]);
+  const aVencer = new Map<string, number>();
+  for (const c of p.contasAVencer ?? []) aVencer.set(c.categoria, (aVencer.get(c.categoria) ?? 0) + c.valor_centavos);
+
+  const cats = new Set([...p.categoriasDespesa, ...gastos.keys(), ...aVencer.keys(), ...Object.keys(limites)]);
   const itens: ItemOrcamento[] = [];
   const semLimite: string[] = [];
   for (const c of cats) {
     const limite = limites[c];
     const def = p.limites[c];
     const gasto = gastos.get(c) ?? 0;
+    const reservado = aVencer.get(c) ?? 0;
+    const uso = gasto + reservado;
     if (limite == null) {
       if (p.categoriasDespesa.includes(c)) semLimite.push(c);
-      if (gasto === 0) continue;
+      if (uso === 0) continue;
     }
     const lim = limite ?? 0;
     itens.push({
       categoria: c,
       limite_centavos: lim,
       gasto_centavos: gasto,
-      saldo_centavos: lim - gasto,
-      percentual: lim > 0 ? gasto / lim : gasto > 0 ? Infinity : 0,
-      estado: estadoDoLimite(lim, gasto),
+      a_vencer_centavos: reservado,
+      saldo_centavos: lim - uso,
+      percentual: lim > 0 ? uso / lim : uso > 0 ? Infinity : 0,
+      estado: estadoDoLimite(lim, uso),
       percentual_renda: def != null && typeof def === 'object' ? def.percentual : null,
     });
   }
@@ -151,6 +166,7 @@ export function calcularOrcamento(p: {
     atribuido_centavos: atribuido,
     nao_atribuido_centavos: renda - atribuido,
     gasto_centavos: [...gastos.values()].reduce((s, v) => s + v, 0),
+    a_vencer_centavos: [...aVencer.values()].reduce((s, v) => s + v, 0),
     sobra_centavos: itens.reduce((s, i) => s + Math.max(0, i.saldo_centavos), 0),
     excesso_centavos: itens.reduce((s, i) => s + Math.max(0, -i.saldo_centavos), 0),
     itens,
@@ -255,15 +271,16 @@ export function sugerirAjustes(o: Orcamento, categoriasExistentes: Categoria[]):
   }
 
   for (const i of o.itens.filter((x) => x.estado === 'ultrapassado').slice(0, 3)) {
+    const uso = i.gasto_centavos + i.a_vencer_centavos;
     s.push({
       id: `estouro-${i.categoria}`,
       nivel: 'perigo',
-      titulo: `${categoria(i.categoria).nome}: limite ultrapassado`,
-      texto: `Gasto de ${formatarReais(i.gasto_centavos)} para um limite de ${formatarReais(i.limite_centavos)} (${formatarReais(-i.saldo_centavos)} acima).`,
+      titulo: tituloEstouro(i),
+      texto: `${descreverUso(i)} para um limite de ${formatarReais(i.limite_centavos)} (${formatarReais(-i.saldo_centavos)} acima).`,
       acoes: [
         {
-          rotulo: `Ajustar para ${formatarReais(i.gasto_centavos)}`,
-          acao: { tipo: 'ajustar_limite', categoria: i.categoria, novo_valor_centavos: i.gasto_centavos },
+          rotulo: `Ajustar para ${formatarReais(uso)}`,
+          acao: { tipo: 'ajustar_limite', categoria: i.categoria, novo_valor_centavos: uso },
         },
       ],
     });
@@ -271,9 +288,21 @@ export function sugerirAjustes(o: Orcamento, categoriasExistentes: Categoria[]):
   return s;
 }
 
+/** "Gasto de R$ 100,00" ou "Gasto de R$ 100,00 + R$ 53,90 a vencer". */
+export function descreverUso(i: ItemOrcamento): string {
+  const gasto = `Gasto de ${formatarReais(i.gasto_centavos)}`;
+  return i.a_vencer_centavos > 0 ? `${gasto} + ${formatarReais(i.a_vencer_centavos)} a vencer` : gasto;
+}
+
+/** Já passou do limite com o que foi gasto, ou vai passar quando as contas a vencer forem pagas. */
+export function tituloEstouro(i: ItemOrcamento): string {
+  const nome = categoria(i.categoria).nome;
+  return i.gasto_centavos > i.limite_centavos ? `${nome}: limite ultrapassado` : `${nome}: contas a vencer passam do limite`;
+}
+
 /** Texto da notificação da véspera do pagamento (resposta "1 dia antes"). */
 export function resumoVespera(o: Orcamento): { titulo: string; corpo: string } {
-  const comLimite = o.itens.filter((i) => i.limite_centavos > 0 || i.gasto_centavos > 0);
+  const comLimite = o.itens.filter((i) => i.limite_centavos > 0 || i.gasto_centavos > 0 || i.a_vencer_centavos > 0);
   const estourados = comLimite.filter((i) => i.estado === 'ultrapassado');
   const partes = [
     `${comLimite.length - estourados.length} de ${comLimite.length} limites respeitados.`,
