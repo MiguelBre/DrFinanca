@@ -356,3 +356,5 @@ Formato: data · ação · motivo. Mantenha este arquivo atualizado a cada sess�
 69. **Commits locais (03/12/2026)** das mudanças desde `4c46c56`, separados por assunto: glossário + avisos
     recolhíveis; conta recorrente + contas a vencer no limite; build do APK (EAS); documentação. Antes: tsc, lint
     e 22 grupos de teste ok. **Não enviado ao GitHub** (push combinado para depois do teste da equipe).
+70. **Envio ao GitHub (03/12/2026)**, a pedido da equipe: commits `e675d80`..`dea7291` enviados para
+    `origin/main` (MiguelBre/DrFinanca). O link do APK não está no repositório (repo público).
