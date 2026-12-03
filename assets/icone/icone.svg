@@ -1,0 +1,41 @@
+<!--
+  Ícone do Doutor Finança — fonte editável (SVG, 1024 × 1024).
+  Conceito: estetoscópio (o "doutor") cujo auscultador é uma moeda com uma linha de batimento
+  ("saúde financeira"), sobre o verde do app (#0E7C66).
+  Os PNGs em assets/images/ são gerados a partir deste arquivo por scripts/gerar-icones.mjs.
+  Partes (ids): #fundo, #estetoscopio, #moeda — o script usa variações (com/sem fundo, monocromático).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="gradFundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16A085"/>
+      <stop offset="1" stop-color="#0A5C4C"/>
+    </linearGradient>
+    <linearGradient id="gradMoeda" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD866"/>
+      <stop offset="1" stop-color="#E9A93B"/>
+    </linearGradient>
+  </defs>
+
+  <rect id="fundo" width="1024" height="1024" fill="url(#gradFundo)"/>
+
+  <!-- desenho centralizado e reduzido para caber na área segura do ícone adaptável do Android -->
+  <g transform="translate(512 512) scale(0.82) translate(-572 -502)">
+    <g id="estetoscopio" fill="none" stroke="#FFFFFF" stroke-width="44" stroke-linecap="round" stroke-linejoin="round">
+      <!-- hastes em U -->
+      <path d="M372 262 L372 420 C372 520 420 580 472 580"/>
+      <path d="M572 262 L572 420 C572 520 524 580 472 580"/>
+      <!-- tubo até o auscultador -->
+      <path d="M472 580 L472 650 C472 760 600 790 680 740 C716 718 730 696 730 668"/>
+      <!-- olivas (pontas dos ouvidos) -->
+      <circle cx="372" cy="236" r="30" fill="#FFFFFF" stroke="none"/>
+      <circle cx="572" cy="236" r="30" fill="#FFFFFF" stroke="none"/>
+    </g>
+    <g id="moeda">
+      <circle cx="730" cy="590" r="84" fill="url(#gradMoeda)" stroke="#FFFFFF" stroke-width="20"/>
+      <!-- linha de batimento -->
+      <path d="M672 594 L700 594 L716 560 L738 632 L756 576 L768 594 L790 594"
+            fill="none" stroke="#0A5C4C" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
