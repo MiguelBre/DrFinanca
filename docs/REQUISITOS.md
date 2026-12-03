@@ -60,6 +60,7 @@ decisões tomadas com a equipe em 16/11/2026 e 30/11/2026. Escopo: **MVP 1** (ap
 | RNF010 | Manutenibilidade | Código em TypeScript, versionado em Git, com testes automatizados da lógica de cálculo (`npm test`). |
 | RNF011 | Tema claro e escuro | O app acompanha o tema do celular (automático) e permite fixar claro ou escuro no Perfil; a escolha fica salva no aparelho. |
 | RNF012 | Avisos recolhíveis | Avisos e alertas com título aparecem só com o título e expandem ao toque (texto + botões); erros de formulário e instruções essenciais (confirmar e-mail, excluir conta) ficam sempre abertos. |
+| RNF013 | Glossário educativo | Todo termo financeiro exibido como título, rótulo ou número de destaque tem um "?" quase transparente; ao tocar, um cartão pequeno explica o termo (textos em src/lib/glossario.ts). |
 
 ## 4. Decisões de escopo (perguntas respondidas pela equipe)
 
@@ -127,6 +128,9 @@ decisões tomadas com a equipe em 16/11/2026 e 30/11/2026. Escopo: **MVP 1** (ap
 | 20 | Confirmação de e-mail | Código digitado no app (não link; o app aceita de 6 a 10 dígitos); SMTP próprio com Gmail dedicado ao app |
 | 19 | Repetir alerta | Avisa de novo ao cruzar o limite outra vez depois de uma correção; sem aviso ao voltar para dentro |
 | 21 | Avisos na tela | Recolhidos: só o título; ao tocar expandem com texto e botão (ex.: "Moradia: limite ultrapassado" → gasto × limite + Ajustar) |
+| 22 | Glossário | "?" em rótulos e títulos (1ª ocorrência por tela, não em frases nem em cada linha de lista); cartão pequeno central; 31 termos aprovados, textos a revisar pela equipe |
+| 23 | Conta recorrente | Opção no cadastro de conta; repete todo mês no dia do vencimento, sem fim ("Repetir até" opcional, nunca antes do 1º vencimento) |
+| 24 | Contas a vencer no limite | Contas pendentes que vencem até o fim do ciclo ficam reservadas no limite da categoria desde o início do ciclo; alertas de 80%/estouro consideram gasto + a vencer |
 | 18 | Limite em % | Limite em R$ ou em % da **renda principal**; o % acompanha a renda (se ela mudar, o limite muda); disponível ao criar categoria e ao alterar limite; 0 a 100%, até 2 casas decimais |
 
 ### Pendentes (sem resposta ainda — implementado com a sugestão padrão)

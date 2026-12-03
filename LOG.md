@@ -290,3 +290,69 @@ Formato: data · ação · motivo. Mantenha este arquivo atualizado a cada sess�
       (`…+MiguelBre@users.noreply.github.com`), pois não havia nenhuma configurada.
     - 4 commits por assunto: configuração do projeto; banco (Supabase); app; documentação. Enviado com
       `git push -u origin main`.
+64. Equipe perguntou se os arquivos do Claude (CLAUDE.md, .claude/) são necessários: não para o app, só para
+    orientar o assistente. Decisão: **removê-los apenas ao finalizar o projeto** (anotado em CONTEXTO.md,
+    próximos passos, item 6).
+65. **Glossário educativo** (pedido da equipe: o app também é educacional). Respostas: "?" em **rótulos e
+    títulos** (primeira vez que o termo aparece em cada tela; não no meio de frases nem em cada linha de lista);
+    descrição num **cartão pequeno** no centro (fecha ao tocar fora ou em "Entendi"); lista de termos proposta
+    aprovada, textos escritos por mim para a equipe revisar.
+    - `src/lib/glossario.ts`: 31 termos (descrição curta + exemplo quando ajuda) — único lugar para revisar textos.
+    - `src/components/ui.tsx`: componente `Ajuda` (ícone `help-circle-outline` com opacidade 0,4) e prop
+      `termo` em `Titulo`, `Subtitulo`, `Rotulo`, `Campo`, `LinhaSwitch` e `Aviso`.
+    - Onde aparece: Início (saldo atual, receitas, despesas, resultado, projeção, saldo previsto, dicas de risco,
+      saldo inicial, fonte de renda e mês no azul); Orçamento (orçamento, ciclo, renda do ciclo, não atribuído,
+      sobra, renda extra, limites, sugestões); linha das categorias Investimento e Emergência; Transações e
+      Relatórios (receitas, despesas, resultado); Contas a pagar; vencimento (conta, recorrência, financiamento);
+      Financiamento (valor financiado, taxa de juros, parcela, sistema de amortização, Price, SAC); Perfil (saldo
+      inicial, saldo, fontes de renda, despesas recorrentes); Fonte de renda (valor líquido, renda principal);
+      Importar (extrato); campo de limite; relatório do ciclo.
+    - No navegador o "?" não usa o papel de "botão" (viraria um botão dentro do botão do aviso); no celular usa.
+    - Verificado no navegador numa tela temporária (removida): ícones discretos, cartão abre, toque dentro não
+      fecha, fecha por fora e por "Entendi", o "?" no título de um aviso abre o cartão sem expandir o aviso.
+      tsc, lint e 21 testes ok.
+66. **APK pelo EAS Build** (pedido da equipe: versão instalável + passo a passo). Tecnologia já recomendada
+    antes (EAS Build, nuvem da Expo, plano gratuito); a equipe agora pediu o APK.
+    - `app.json`: `android.package` = `com.doutorfinanca.app` (identificador do app no Android, **não muda mais**
+      depois de distribuído), `android.versionCode` 1, plugin `expo-notifications` com ícone monocromático e cor
+      do app (ícone pequeno das notificações), `owner` e `extra.eas.projectId` (gravados pelo `eas init`; o
+      `eas init` também gravou `extra.router.asyncRoutes`, que removi por não ser necessário).
+    - `eas.json`: perfil `preview` (distribuição interna, `buildType: apk`, ambiente `preview`) e `production`.
+    - Projeto criado no EAS: `@miguelbress/doutor-financa`. Variáveis `EXPO_PUBLIC_SUPABASE_URL` e
+      `EXPO_PUBLIC_SUPABASE_ANON_KEY` cadastradas no EAS (preview e production, texto simples — a anon key é
+      pública por natureza), porque o `.env.local` não vai para a nuvem.
+    - Chave de assinatura (keystore) criada e guardada pelo EAS.
+    - `expo-doctor`: 9 pacotes com atualização de correção dentro do SDK 58 (ex.: expo 58.0.25 → 58.1.1).
+      Não atualizei agora para não reiniciar o servidor do túnel durante o teste da equipe; fica como pendência.
+    - Passo a passo de instalação em `docs/INSTALAR_APK.md`.
+    - Build `9519885d-ddc6-453e-847b-197c0332d9f9` concluído (03/12/2026): APK gerado e link entregue à equipe.
+      Ainda não instalado/testado em celular. O link não foi colocado na documentação (repositório público).
+67. **Conta recorrente no cadastro + contas a vencer no limite** (pedido da equipe, 03/12/2026).
+    - **Diagnóstico** de "a projeção não leva em conta a recorrente": no banco, o YouTube Premium (R$ 53,90, Lazer,
+      dia 10) estava com **término antes do início** (início 03/12/2026, término 10/01/2026) — o formulário aceitava
+      isso, então a despesa nunca caía em mês nenhum. A lógica da projeção estava certa. Quando fui corrigir
+      (a equipe escolheu "tirar o término"), o registro já tinha sido editado no app (início 10/01/2026, término
+      10/05/2027, válido) e as contas de 10/12 e 10/01 já existiam — não alterei nada no banco.
+    - Respostas da equipe: contas a vencer **reservadas no limite desde o início do ciclo**, alertas consideram
+      gasto + a vencer; recorrência **sem fim, com término opcional**.
+    - `conta.tsx`: ao cadastrar, opção **"Conta recorrente"** (com "?" do glossário) e campo **"Repetir até
+      (opcional)"**; salva como despesa recorrente (dia = dia do vencimento, início = vencimento) e
+      `sincronizarContas` gera as contas do mês e do próximo. Ao editar uma conta, a opção não aparece.
+    - `recorrencia.tsx` e `conta.tsx`: término antes do início/primeiro vencimento é recusado.
+    - `orcamento.ts`: `a_vencer_centavos` por categoria e no total; saldo = limite − gasto − a vencer; estado
+      (perto/ultrapassado) usa gasto + a vencer. Vale para **todas** as contas pendentes da categoria que vencem
+      até o fim do ciclo (recorrentes, avulsas, parcelas; no ciclo atual, também as atrasadas) — mesma regra para
+      todas, para o limite ficar coerente. Ciclos encerrados (relatório) usam só o gasto.
+    - Textos: "X: contas a vencer passam do limite" quando o estouro vem só das contas a vencer; "Gasto de R$ … +
+      R$ … a vencer"; ajuste sugerido = gasto + a vencer; notificações de 80%/estouro com o mesmo texto.
+    - Tela: barra do limite em dois tons (gasto cheio, a vencer claro), "· R$ 53,90 a vencer", "Vai ultrapassar";
+      cartão do ciclo mostra o total reservado. Novo termo no glossário: **A vencer** (32 termos).
+    - Teste novo (22 grupos): exemplo do YouTube em Lazer. Verificado no navegador numa tela temporária
+      (removida): barra em dois tons, opção e campo aparecem, data de fim anterior recusada. tsc e lint ok.
+    - Falta: testar no celular; gerar APK novo para quem instalou o anterior.
+68. **APK novo (versão 1.0.1, versionCode 2)** com glossário, avisos recolhíveis, conta recorrente e contas a
+    vencer no limite. Build `45db3b79-4659-442b-9dba-58806c016413` concluído; mesma chave de assinatura do
+    anterior (instala por cima). Link entregue à equipe; ainda não instalado/testado em celular.
+69. **Commits locais (03/12/2026)** das mudanças desde `4c46c56`, separados por assunto: glossário + avisos
+    recolhíveis; conta recorrente + contas a vencer no limite; build do APK (EAS); documentação. Antes: tsc, lint
+    e 22 grupos de teste ok. **Não enviado ao GitHub** (push combinado para depois do teste da equipe).
