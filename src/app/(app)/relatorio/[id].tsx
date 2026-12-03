@@ -47,7 +47,7 @@ export default function VerRelatorio() {
       {/* Relatório do ciclo: limites atingidos / não atingidos, sobra e excesso por categoria */}
       {r.limites && r.limites.length > 0 && (
         <Cartao>
-          <Subtitulo>Limites do ciclo</Subtitulo>
+          <Subtitulo termo="ciclo">Limites do ciclo</Subtitulo>
           {r.renda_centavos != null && (
             <Corpo style={{ fontSize: 12, color: Cores.textoSecundario, marginBottom: Espaco.sm }}>
               Renda do ciclo {formatarReais(r.renda_centavos)} · não atribuído{' '}

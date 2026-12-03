@@ -65,16 +65,17 @@ export default function FormFonteRenda() {
     <Tela bordas={['bottom']}>
       {erro && <Aviso tipo="perigo">{erro}</Aviso>}
       <Campo rotulo="Descrição" value={descricao} onChangeText={setDescricao} placeholder="Ex.: Salário, Estágio, Freela fixo" />
-      <Campo rotulo="Valor líquido mensal (R$)" value={valor} onChangeText={(t) => setValor(mascaraValor(t))} keyboardType="number-pad" ajuda="Informe o valor que cai na conta (já descontados impostos)." />
+      <Campo rotulo="Valor líquido mensal (R$)" termo="valor_liquido" value={valor} onChangeText={(t) => setValor(mascaraValor(t))} keyboardType="number-pad" ajuda="Informe o valor que cai na conta (já descontados impostos)." />
       <Campo rotulo="Dia do recebimento" value={dia} onChangeText={(t) => setDia(t.replace(/\D/g, '').slice(0, 2))} keyboardType="number-pad" />
       <LinhaSwitch rotulo="Ativa" ajuda="Fontes inativas não entram nas projeções." valor={ativa} aoMudar={setAtiva} />
       {eraPrincipal ? (
-        <Aviso tipo="info" icone="star" titulo="Esta é a sua renda principal">
+        <Aviso tipo="info" icone="star" titulo="Esta é a sua renda principal" termo="renda_principal">
           O dia de recebimento dela define o ciclo do orçamento.
         </Aviso>
       ) : (
         <LinhaSwitch
           rotulo="Renda principal"
+          termo="renda_principal"
           ajuda="Define o ciclo do orçamento (do dia do recebimento até a véspera do próximo). Só pode haver uma."
           valor={principal}
           aoMudar={setPrincipal}

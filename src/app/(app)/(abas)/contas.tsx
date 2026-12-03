@@ -53,7 +53,7 @@ export default function Contas() {
 
   return (
     <Tela atualizando={atualizando} aoAtualizar={recarregar}>
-      <Titulo>Contas a pagar</Titulo>
+      <Titulo termo="conta_pagar">Contas a pagar</Titulo>
       <View style={{ flexDirection: 'row', gap: Espaco.sm }}>
         <Botao style={{ flex: 1 }} titulo="Conta" icone="plus" aoTocar={() => router.push('/conta')} />
         <Botao style={{ flex: 1 }} titulo="Financiamento" icone="bank-plus" variante="secundario" aoTocar={() => router.push('/financiamento')} />

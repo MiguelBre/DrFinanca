@@ -260,7 +260,7 @@ export default function Importar() {
 
   return (
     <Tela bordas={['bottom']}>
-      <Aviso tipo="info" titulo="Como exportar o extrato">
+      <Aviso tipo="info" titulo="Como exportar o extrato" termo="extrato">
         No app ou site do seu banco, procure por “Extrato” e exporte em formato OFX (Money/Quicken) ou CSV (Excel).
         Depois salve o arquivo no celular e escolha abaixo.
       </Aviso>

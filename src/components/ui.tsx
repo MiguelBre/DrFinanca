@@ -28,6 +28,7 @@ import { router } from 'expo-router';
 import { categoria, categoriasDoTipo, todasCategorias, type CategoriaId } from '@/lib/categorias';
 import { useCategorias } from '@/lib/categoriasContexto';
 import { formatarComSinal, formatarReais } from '@/lib/dinheiro';
+import { GLOSSARIO, type EntradaGlossario, type TermoId } from '@/lib/glossario';
 import type { TipoTransacao } from '@/lib/types';
 
 export type NomeIcone = ComponentProps<typeof MaterialCommunityIcons>['name'];
@@ -70,18 +71,87 @@ export function Tela({
   );
 }
 
+// ------------------------------------------------------------------ Glossário
+/**
+ * "?" discreto (quase transparente) ao lado de um termo financeiro; ao tocar, abre um cartão pequeno
+ * com a descrição do termo (src/lib/glossario.ts). Fecha ao tocar fora ou em "Entendi".
+ */
+export function Ajuda({ termo, cor, tamanho = 15 }: { termo: TermoId; cor?: string; tamanho?: number }) {
+  const Cores = useCores();
+  const estilos = useEstilos();
+  const [aberto, setAberto] = useState(false);
+  const e: EntradaGlossario = GLOSSARIO[termo];
+  return (
+    <>
+      <Pressable
+        onPress={() => setAberto(true)}
+        hitSlop={12}
+        // no navegador, "button" vira <button> e não pode ficar dentro de outro botão (ex.: cabeçalho do Aviso)
+        accessibilityRole={Platform.OS === 'web' ? undefined : 'button'}
+        accessibilityLabel={`O que é ${e.termo}?`}
+        style={({ pressed }) => ({ opacity: pressed ? 0.8 : 0.4, padding: 2 })}>
+        <Icone nome="help-circle-outline" tamanho={tamanho} cor={cor ?? Cores.textoSecundario} />
+      </Pressable>
+      {aberto && (
+        <Modal visible transparent animationType="fade" onRequestClose={() => setAberto(false)}>
+          <Pressable
+            style={[estilos.fundoModal, { alignItems: 'center', justifyContent: 'center', padding: Espaco.xl }]}
+            onPress={() => setAberto(false)}>
+            {/* toque dentro do cartão não fecha */}
+            <Pressable onPress={() => {}} style={[estilos.cartao, { width: '100%', maxWidth: 360, gap: Espaco.sm }]}>
+              <View style={estilos.linhaCentro}>
+                <Icone nome="help-circle" tamanho={20} cor={Cores.primaria} />
+                <Text style={[estilos.subtitulo, { flex: 1 }]}>{e.termo}</Text>
+              </View>
+              <Text style={{ color: Cores.texto, fontSize: 15, lineHeight: 21 }}>{e.descricao}</Text>
+              {e.exemplo && (
+                <Text style={{ color: Cores.textoSecundario, fontSize: 13, fontStyle: 'italic' }}>Exemplo: {e.exemplo}</Text>
+              )}
+              <Botao titulo="Entendi" variante="texto" style={{ alignSelf: 'flex-end', minHeight: 36 }} aoTocar={() => setAberto(false)} />
+            </Pressable>
+          </Pressable>
+        </Modal>
+      )}
+    </>
+  );
+}
+
+/** Texto + "?" do glossário na mesma linha (só quando houver termo). */
+function ComTermo({ termo, children }: { termo?: TermoId; children: ReactNode }) {
+  if (!termo) return children;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 }}>
+      {children}
+      <Ajuda termo={termo} />
+    </View>
+  );
+}
+
 // ------------------------------------------------------------------ Texto
-export function Titulo({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
+type PropsTexto = { children: ReactNode; style?: StyleProp<TextStyle>; termo?: TermoId };
+export function Titulo({ children, style, termo }: PropsTexto) {
   const estilos = useEstilos();
-  return <Text style={[estilos.titulo, style]}>{children}</Text>;
+  return (
+    <ComTermo termo={termo}>
+      <Text style={[estilos.titulo, style]}>{children}</Text>
+    </ComTermo>
+  );
 }
-export function Subtitulo({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
+export function Subtitulo({ children, style, termo }: PropsTexto) {
   const estilos = useEstilos();
-  return <Text style={[estilos.subtitulo, style]}>{children}</Text>;
+  return (
+    <ComTermo termo={termo}>
+      <Text style={[estilos.subtitulo, style]}>{children}</Text>
+    </ComTermo>
+  );
 }
-export function Rotulo({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
+export function Rotulo({ children, style, termo }: PropsTexto) {
   const estilos = useEstilos();
-  return <Text style={[estilos.rotulo, style]}>{children}</Text>;
+  return (
+    <ComTermo termo={termo}>
+      <Text style={[estilos.rotulo, style]}>{children}</Text>
+    </ComTermo>
+  );
 }
 export function Corpo({ children, style, numberOfLines }: { children: ReactNode; style?: StyleProp<TextStyle>; numberOfLines?: number }) {
   const estilos = useEstilos();
@@ -179,13 +249,14 @@ export function Campo({
   rotulo,
   erro,
   ajuda,
+  termo,
   ...props
-}: TextInputProps & { rotulo: string; erro?: string | null; ajuda?: string }) {
+}: TextInputProps & { rotulo: string; erro?: string | null; ajuda?: string; termo?: TermoId }) {
   const Cores = useCores();
   const estilos = useEstilos();
   return (
     <View style={{ marginBottom: Espaco.md }}>
-      <Rotulo>{rotulo}</Rotulo>
+      <Rotulo termo={termo}>{rotulo}</Rotulo>
       <TextInput
         placeholderTextColor={Cores.textoSecundario}
         {...props}
@@ -306,13 +377,27 @@ export function SeletorCategoria({
   );
 }
 
-export function LinhaSwitch({ rotulo, valor, aoMudar, ajuda }: { rotulo: string; valor: boolean; aoMudar: (v: boolean) => void; ajuda?: string }) {
+export function LinhaSwitch({
+  rotulo,
+  valor,
+  aoMudar,
+  ajuda,
+  termo,
+}: {
+  rotulo: string;
+  valor: boolean;
+  aoMudar: (v: boolean) => void;
+  ajuda?: string;
+  termo?: TermoId;
+}) {
   const Cores = useCores();
   const estilos = useEstilos();
   return (
     <View style={[estilos.linhaEntre, { marginBottom: Espaco.md }]}>
       <View style={{ flex: 1, paddingRight: Espaco.md }}>
-        <Corpo>{rotulo}</Corpo>
+        <ComTermo termo={termo}>
+          <Corpo>{rotulo}</Corpo>
+        </ComTermo>
         {ajuda && <Text style={estilos.ajuda}>{ajuda}</Text>}
       </View>
       <Switch value={valor} onValueChange={aoMudar} trackColor={{ true: Cores.primaria }} />
@@ -333,12 +418,15 @@ export function Aviso({
   children,
   icone,
   fixo = false,
+  termo,
 }: {
   tipo?: 'info' | 'alerta' | 'perigo';
   titulo?: string;
   children?: ReactNode;
   icone?: NomeIcone;
   fixo?: boolean;
+  /** termo do glossário explicado pelo "?" ao lado do título */
+  termo?: TermoId;
 }) {
   const Cores = useCores();
   const estilos = useEstilos();
@@ -363,7 +451,12 @@ export function Aviso({
       <View style={[estilos.aviso, { backgroundColor: c.bg, borderColor: c.fg }]}>
         <Icone nome={icone ?? c.i} cor={c.fg} />
         <View style={{ flex: 1 }}>
-          {titulo && <Text style={{ fontWeight: '700', color: c.fg, marginBottom: corpo ? 2 : 0 }}>{titulo}</Text>}
+          {titulo && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: corpo ? 2 : 0 }}>
+              <Text style={{ flexShrink: 1, fontWeight: '700', color: c.fg }}>{titulo}</Text>
+              {termo && <Ajuda termo={termo} cor={c.fg} />}
+            </View>
+          )}
           {corpo}
         </View>
       </View>
@@ -388,7 +481,10 @@ export function Aviso({
           opacity: pressed ? 0.7 : 1,
         })}>
         <Icone nome={icone ?? c.i} cor={c.fg} />
-        <Text style={{ flex: 1, fontWeight: '700', color: c.fg }}>{titulo}</Text>
+        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Text style={{ flexShrink: 1, fontWeight: '700', color: c.fg }}>{titulo}</Text>
+          {termo && <Ajuda termo={termo} cor={c.fg} />}
+        </View>
         <Icone nome={aberto ? 'chevron-up' : 'chevron-down'} tamanho={20} cor={c.fg} />
       </Pressable>
       {aberto && (

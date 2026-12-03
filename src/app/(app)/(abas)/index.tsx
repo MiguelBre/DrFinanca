@@ -4,7 +4,8 @@ import { useEffect } from 'react';
 import { Text, View } from 'react-native';
 
 import { ItemTransacao } from '@/components/ItemTransacao';
-import { Aviso, Botao, Cartao, Corpo, IconeCategoria, Rotulo, Subtitulo, Tela, Titulo, Valor } from '@/components/ui';
+import { Ajuda, Aviso, Botao, Cartao, Corpo, IconeCategoria, Rotulo, Subtitulo, Tela, Titulo, Valor } from '@/components/ui';
+import type { TermoId } from '@/lib/glossario';
 import { Espaco } from '@/constants/theme';
 import { useCores } from '@/lib/tema';
 import { formatarData, formatarMesAno, formatarMesCurto, hojeISO, paraISO, periodo } from '@/lib/datas';
@@ -14,6 +15,14 @@ import { formatarReais } from '@/lib/dinheiro';
 import { avisarRiscoFinanceiro } from '@/lib/notificacoes';
 import { calcularProjecao, calcularSaldoAtual } from '@/lib/projecao';
 import { useDados } from '@/lib/useDados';
+
+/** Termo do glossário explicado no "?" de cada dica (ids em src/lib/dicas.ts). */
+const TERMO_DA_DICA: Partial<Record<string, TermoId>> = {
+  risco: 'endividamento',
+  saldo: 'saldo_inicial',
+  renda: 'fonte_renda',
+  sobra: 'resultado',
+};
 
 async function carregar() {
   const [perfil, fontes, pendentes, recorrencias, transacoes] = await Promise.all([
@@ -60,21 +69,33 @@ export default function Inicio() {
 
       {/* Resumo do mês */}
       <Cartao style={{ backgroundColor: Cores.primaria, borderColor: Cores.primaria }}>
-        <Text style={{ color: '#ffffffcc' }}>Saldo atual estimado</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Text style={{ color: '#ffffffcc' }}>Saldo atual estimado</Text>
+          <Ajuda termo="saldo_atual" cor="#fff" tamanho={13} />
+        </View>
         <Text style={{ color: '#fff', fontSize: 30, fontWeight: '800' }}>{formatarReais(dados?.saldo ?? 0)}</Text>
         <View style={{ flexDirection: 'row', marginTop: Espaco.md, gap: Espaco.lg }}>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: '#ffffffcc', fontSize: 12 }}>Receitas do mês</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Text style={{ color: '#ffffffcc', fontSize: 12 }}>Receitas do mês</Text>
+          <Ajuda termo="receita" cor="#fff" tamanho={13} />
+        </View>
             <Text style={{ color: '#fff', fontWeight: '700' }}>{formatarReais(dados?.receitasMes ?? 0)}</Text>
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: '#ffffffcc', fontSize: 12 }}>Despesas do mês</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Text style={{ color: '#ffffffcc', fontSize: 12 }}>Despesas do mês</Text>
+          <Ajuda termo="despesa" cor="#fff" tamanho={13} />
+        </View>
             <Text style={{ color: '#fff', fontWeight: '700' }}>{formatarReais(dados?.despesasMes ?? 0)}</Text>
           </View>
         </View>
-        <Text style={{ color: '#ffffffcc', fontSize: 12, marginTop: Espaco.md }}>
-          {formatarMesAno(new Date())} · Resultado: {formatarReais((dados?.receitasMes ?? 0) - (dados?.despesasMes ?? 0))}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: Espaco.md }}>
+          <Text style={{ color: '#ffffffcc', fontSize: 12 }}>
+            {formatarMesAno(new Date())} · Resultado: {formatarReais((dados?.receitasMes ?? 0) - (dados?.despesasMes ?? 0))}
+          </Text>
+          <Ajuda termo="resultado" cor="#fff" tamanho={13} />
+        </View>
       </Cartao>
 
       <View style={{ flexDirection: 'row', gap: Espaco.sm }}>
@@ -84,14 +105,14 @@ export default function Inicio() {
 
       {/* Dicas e alertas */}
       {dados?.dicas.map((d) => (
-        <Aviso key={d.id} tipo={d.nivel} titulo={d.titulo}>
+        <Aviso key={d.id} tipo={d.nivel} titulo={d.titulo} termo={TERMO_DA_DICA[d.id]}>
           {d.texto}
         </Aviso>
       ))}
 
       {/* Projeção */}
       <Cartao>
-        <Subtitulo>Projeção dos próximos meses</Subtitulo>
+        <Subtitulo termo="projecao">Projeção dos próximos meses</Subtitulo>
         {!dados?.projecao ? (
           <Corpo style={{ marginTop: Espaco.sm, color: Cores.textoSecundario }}>
             Cadastre ao menos uma fonte de renda em Perfil para ver as projeções.
@@ -156,13 +177,16 @@ function GraficoBarrasProjecao({
   const max = Math.max(1, ...meses.flatMap((m) => [m.receitas_centavos, m.despesas_centavos]));
   return (
     <View style={{ marginTop: Espaco.md, gap: Espaco.md }}>
-      {meses.map((m) => (
+      {meses.map((m, i) => (
         <View key={m.mes.toISOString()}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Rotulo style={{ color: m.risco ? Cores.perigo : Cores.texto }}>
               {formatarMesCurto(m.mes)} {m.risco ? '⚠ risco' : ''}
             </Rotulo>
-            <Text style={{ fontSize: 12, color: Cores.textoSecundario }}>Saldo previsto: {formatarReais(m.saldo_acumulado_centavos)}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Text style={{ fontSize: 12, color: Cores.textoSecundario }}>Saldo previsto: {formatarReais(m.saldo_acumulado_centavos)}</Text>
+              {i === 0 && <Ajuda termo="saldo_previsto" tamanho={13} />}
+            </View>
           </View>
           <Barra valor={m.receitas_centavos} max={max} cor={Cores.receita} />
           <Barra valor={m.despesas_centavos} max={max} cor={Cores.despesa} />

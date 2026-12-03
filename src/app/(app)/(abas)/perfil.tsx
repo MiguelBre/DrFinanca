@@ -112,12 +112,12 @@ export default function Perfil() {
       {/* Saldo inicial — resposta 22 */}
       <Cartao>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Subtitulo>Saldo inicial</Subtitulo>
+          <Subtitulo termo="saldo_inicial">Saldo inicial</Subtitulo>
           {!editandoSaldo && <Botao titulo="Editar" variante="texto" aoTocar={abrirSaldo} style={{ minHeight: 0 }} />}
         </View>
         {editandoSaldo ? (
           <>
-            <Campo rotulo="Saldo em conta (R$)" value={saldo} onChangeText={(t) => setSaldo(mascaraValor(t))} keyboardType="number-pad" />
+            <Campo rotulo="Saldo em conta (R$)" termo="saldo" value={saldo} onChangeText={(t) => setSaldo(mascaraValor(t))} keyboardType="number-pad" />
             <Botao
               titulo={negativo ? '☑  Saldo negativo (cheque especial)' : '☐  Saldo negativo (cheque especial)'}
               variante="texto"
@@ -138,7 +138,7 @@ export default function Perfil() {
       {/* Fontes de renda — RN001 */}
       <Cartao>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Subtitulo>Fontes de renda</Subtitulo>
+          <Subtitulo termo="fonte_renda">Fontes de renda</Subtitulo>
           <Botao titulo="Adicionar" variante="texto" aoTocar={() => router.push('/fonte-renda')} style={{ minHeight: 0 }} />
         </View>
         {!dados?.fontes.length ? (
@@ -181,7 +181,7 @@ export default function Perfil() {
       {/* Despesas recorrentes — resposta 18 */}
       <Cartao>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Subtitulo>Despesas recorrentes</Subtitulo>
+          <Subtitulo termo="recorrente">Despesas recorrentes</Subtitulo>
           <Botao titulo="Adicionar" variante="texto" aoTocar={() => router.push('/recorrencia')} style={{ minHeight: 0 }} />
         </View>
         {!dados?.recorrencias.length ? (

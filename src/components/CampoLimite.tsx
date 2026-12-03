@@ -106,6 +106,7 @@ export function CampoLimite({
         aoMudar={trocarModo}
       />
       <Campo
+        termo="limite"
         rotulo={valor.modo === 'valor' ? `${rotulo} (R$)` : `${rotulo} (% da renda principal)`}
         value={valor.texto}
         onChangeText={(t) =>

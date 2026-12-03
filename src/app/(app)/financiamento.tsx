@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { Aviso, Botao, Campo, Cartao, Corpo, Segmentos, Subtitulo, Tela, Transicao } from '@/components/ui';
+import { Ajuda, Aviso, Botao, Campo, Cartao, Corpo, Segmentos, Subtitulo, Tela, Transicao } from '@/components/ui';
 import { Espaco } from '@/constants/theme';
 import { useCores } from '@/lib/tema';
 import { formatarData, lerDataBR, mascaraData, paraISO } from '@/lib/datas';
@@ -63,8 +63,8 @@ export default function FormFinanciamento() {
     <Tela bordas={['bottom']}>
       {erro && <Aviso tipo="perigo">{erro}</Aviso>}
       <Campo rotulo="Descrição" value={descricao} onChangeText={setDescricao} placeholder="Ex.: Financiamento do carro" />
-      <Campo rotulo="Valor financiado (R$)" value={valor} onChangeText={(t) => setValor(mascaraValor(t))} keyboardType="number-pad" placeholder="0,00" />
-      <Campo rotulo="Taxa de juros (%)" value={taxa} onChangeText={setTaxa} keyboardType="decimal-pad" placeholder="Ex.: 1,99" />
+      <Campo rotulo="Valor financiado (R$)" termo="valor_financiado" value={valor} onChangeText={(t) => setValor(mascaraValor(t))} keyboardType="number-pad" placeholder="0,00" />
+      <Campo rotulo="Taxa de juros (%)" termo="taxa_juros" value={taxa} onChangeText={setTaxa} keyboardType="decimal-pad" placeholder="Ex.: 1,99" />
       <Segmentos
         opcoes={[
           { valor: 'mensal', rotulo: 'ao mês' },
@@ -73,9 +73,16 @@ export default function FormFinanciamento() {
         valor={periodoTaxa}
         aoMudar={setPeriodoTaxa}
       />
-      <Campo rotulo="Número de parcelas" value={parcelas} onChangeText={(t) => setParcelas(t.replace(/\D/g, ''))} keyboardType="number-pad" placeholder="Ex.: 48" />
-      <Campo rotulo="Vencimento da 1ª parcela" value={primeiro} onChangeText={(t) => setPrimeiro(mascaraData(t))} keyboardType="number-pad" />
-      <Text style={{ fontSize: 13, fontWeight: '600', color: Cores.textoSecundario, marginBottom: 4 }}>Sistema de amortização</Text>
+      <Campo rotulo="Número de parcelas" termo="parcela" value={parcelas} onChangeText={(t) => setParcelas(t.replace(/\D/g, ''))} keyboardType="number-pad" placeholder="Ex.: 48" />
+      <Campo rotulo="Vencimento da 1ª parcela" termo="vencimento" value={primeiro} onChangeText={(t) => setPrimeiro(mascaraData(t))} keyboardType="number-pad" />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4 }}>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: Cores.textoSecundario }}>Sistema de amortização</Text>
+        <Ajuda termo="amortizacao" />
+        <Text style={{ fontSize: 12, color: Cores.textoSecundario, marginLeft: Espaco.sm }}>Price</Text>
+        <Ajuda termo="price" tamanho={13} />
+        <Text style={{ fontSize: 12, color: Cores.textoSecundario, marginLeft: Espaco.xs }}>SAC</Text>
+        <Ajuda termo="sac" tamanho={13} />
+      </View>
       <Segmentos
         opcoes={[
           { valor: 'price', rotulo: 'Price (parcelas fixas)' },

@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { ItemTransacao } from '@/components/ItemTransacao';
-import { Aviso, Botao, Cartao, Icone, Segmentos, Tela, Titulo, Transicao, Vazio } from '@/components/ui';
+import { Ajuda, Aviso, Botao, Cartao, Icone, Segmentos, Tela, Titulo, Transicao, Vazio } from '@/components/ui';
 import { Espaco } from '@/constants/theme';
+import type { TermoId } from '@/lib/glossario';
 import { useCores } from '@/lib/tema';
 import { periodo } from '@/lib/datas';
 import { listarTransacoes } from '@/lib/db';
@@ -45,9 +46,9 @@ export default function Transacoes() {
       </View>
 
       <Cartao style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Resumo rotulo="Receitas" valor={formatarReais(receitas)} cor={Cores.receita} />
-        <Resumo rotulo="Despesas" valor={formatarReais(despesas)} cor={Cores.despesa} />
-        <Resumo rotulo="Resultado" valor={formatarReais(receitas - despesas)} cor={receitas - despesas < 0 ? Cores.despesa : Cores.receita} />
+        <Resumo rotulo="Receitas" termo="receita" valor={formatarReais(receitas)} cor={Cores.receita} />
+        <Resumo rotulo="Despesas" termo="despesa" valor={formatarReais(despesas)} cor={Cores.despesa} />
+        <Resumo rotulo="Resultado" termo="resultado" valor={formatarReais(receitas - despesas)} cor={receitas - despesas < 0 ? Cores.despesa : Cores.receita} />
       </Cartao>
 
       <Segmentos<Filtro>
@@ -80,11 +81,14 @@ export default function Transacoes() {
   );
 }
 
-function Resumo({ rotulo, valor, cor }: { rotulo: string; valor: string; cor: string }) {
+function Resumo({ rotulo, valor, cor, termo }: { rotulo: string; valor: string; cor: string; termo?: TermoId }) {
   const Cores = useCores();
   return (
     <View style={{ alignItems: 'center', flex: 1 }}>
-      <Text style={{ fontSize: 12, color: Cores.textoSecundario }}>{rotulo}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        <Text style={{ fontSize: 12, color: Cores.textoSecundario }}>{rotulo}</Text>
+        {termo && <Ajuda termo={termo} tamanho={13} />}
+      </View>
       <Text style={{ fontSize: 14, fontWeight: '700', color: cor }}>{valor}</Text>
     </View>
   );
