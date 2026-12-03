@@ -2,7 +2,7 @@
   "expo": {
     "name": "Doutor Finança",
     "slug": "doutor-financa",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "doutorfinanca",
@@ -11,6 +11,8 @@
       "icon": "./assets/images/icon.png"
     },
     "android": {
+      "package": "com.doutorfinanca.app",
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#0E7C66",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -32,11 +34,24 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 160
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/android-icon-monochrome.png",
+          "color": "#0E7C66"
+        }
       ]
     ],
     "experiments": {
       "typedRoutes": false,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "94ccab91-39cb-4d49-8444-4ef55738f3ac"
+      }
+    },
+    "owner": "miguelbress"
   }
 }
