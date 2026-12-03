@@ -281,3 +281,12 @@ Formato: data · ação · motivo. Mantenha este arquivo atualizado a cada sess�
     - Decisões tomadas por mim (sem pergunta, por serem o padrão razoável): avisos começam sempre recolhidos
       a cada abertura da tela (o estado não é salvo); erros sem título não recolhem.
 62. Equipe conferiu no celular: avisos recolhíveis funcionando ("Está corrigido").
+63. **Primeiros commits e envio ao GitHub** (pedido da equipe). Repositório `MiguelBre/DrFinanca` (já existia,
+    vazio, **público**). Antes do envio: conferido que nenhuma senha/chave vai junto — `.env.local` fica de fora
+    pelo `.gitignore`; o Gmail citado em `docs/CONFIGURACAO_SUPABASE.md` é só exemplo; a ref do projeto Supabase
+    aparece na documentação, o que é aceitável (a URL já vai dentro do app e os dados são protegidos por RLS).
+    - Ramo `master` renomeado para `main` (padrão do GitHub).
+    - Identidade do Git definida **só neste repositório**: `MiguelBre` com o e-mail anônimo do GitHub
+      (`…+MiguelBre@users.noreply.github.com`), pois não havia nenhuma configurada.
+    - 4 commits por assunto: configuração do projeto; banco (Supabase); app; documentação. Enviado com
+      `git push -u origin main`.

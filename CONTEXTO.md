@@ -101,7 +101,7 @@ npx tsc --noEmit && npx expo lint
 - ✅ Acesso fora da rede local pelo túnel (`npx.cmd expo start --tunnel`, conta Expo `miguelbress`); o endereço muda a cada reinício.
 - ⏳ Testar no celular o fluxo logado do orçamento e as notificações.
 - ⏳ APK via EAS Build — a equipe optou pelo túnel por enquanto; conta Expo já existe.
-- ⚠️ **Nenhum commit feito ainda** — todo o projeto está só no disco (arquivos apenas adicionados ao índice do Git).
+- ✅ Código no GitHub: `MiguelBre/DrFinanca` (público), ramo `main`. Faça commit e `git push` a cada sessão.
 
 ## Estado ao fim da sessão 1
 - ✅ Código completo do MVP 1, tipos/lint ok, 13 testes de lógica ok, bundle Android compila.
