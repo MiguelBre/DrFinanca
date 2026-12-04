@@ -358,3 +358,6 @@ Formato: data · ação · motivo. Mantenha este arquivo atualizado a cada sess�
     e 22 grupos de teste ok. **Não enviado ao GitHub** (push combinado para depois do teste da equipe).
 70. **Envio ao GitHub (03/12/2026)**, a pedido da equipe: commits `e675d80`..`dea7291` enviados para
     `origin/main` (MiguelBre/DrFinanca). O link do APK não está no repositório (repo público).
+71. **Remoção dos arquivos do Claude (04/12/2026)**, a pedido da equipe ("já finalizamos"): `CLAUDE.md` e a pasta
+    `.claude/` (só `settings.json`, com o plugin do Expo) removidos do computador e do GitHub. `AGENTS.md` mantido
+    (veio do template do Expo). Os arquivos continuam no histórico de commits antigos.

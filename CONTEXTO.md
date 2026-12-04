@@ -104,6 +104,7 @@ npx tsc --noEmit && npx expo lint
 - ⏳ Testar no celular o fluxo logado do orçamento e as notificações.
 - ✅ APK via EAS Build (perfil preview, projeto @miguelbress/doutor-financa); passo a passo em docs/INSTALAR_APK.md. ⏳ Testar a instalação no celular; ⏳ atualizar 9 pacotes do SDK 58 (expo-doctor) — exige reiniciar o túnel.
 - ✅ Código no GitHub: `MiguelBre/DrFinanca` (público), ramo `main`. Faça commit e `git push` a cada sessão.
+- ✅ Projeto finalizado pela equipe (04/12/2026): CLAUDE.md e .claude/ removidos (computador e GitHub); AGENTS.md mantido.
 
 ## Estado ao fim da sessão 1
 - ✅ Código completo do MVP 1, tipos/lint ok, 13 testes de lógica ok, bundle Android compila.
@@ -118,4 +119,4 @@ npx tsc --noEmit && npx expo lint
 3. ~~Ícone e splash próprios~~ — feito (01/12): fonte em `assets/icone/icone.svg`, regenerar com `scripts/gerar-icones.mjs` (precisa de `sharp`, fora do projeto).
 4. MVP 2: investimentos (patrimônio, rendimento no lucro — respostas 13–15).
 5. Opcional: relatório agendado no servidor com `pg_cron`; SMTP próprio para e-mails.
-6. **Ao finalizar o projeto:** remover CLAUDE.md e a pasta .claude/ (decisão da equipe, 02/12/2026); decidir então se sai só do GitHub ou também do computador, e o que fazer com AGENTS.md. Não são necessários para o app funcionar.
+6. ~~Remover CLAUDE.md e a pasta .claude/~~ — feito (04/12/2026), do computador e do GitHub; AGENTS.md mantido (veio do template do Expo).
