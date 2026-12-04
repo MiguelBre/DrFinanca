@@ -361,3 +361,10 @@ Formato: data · ação · motivo. Mantenha este arquivo atualizado a cada sess�
 71. **Remoção dos arquivos do Claude (04/12/2026)**, a pedido da equipe ("já finalizamos"): `CLAUDE.md` e a pasta
     `.claude/` (só `settings.json`, com o plugin do Expo) removidos do computador e do GitHub. `AGENTS.md` mantido
     (veio do template do Expo). Os arquivos continuam no histórico de commits antigos.
+72. **Histórico reescrito (04/12/2026)**, a pedido da equipe, para tirar o Claude da lista de contribuintes do
+    GitHub: removida a linha "Co-Authored-By: Claude" das mensagens dos 11 commits (`git filter-branch
+    --msg-filter`) e enviado com `git push --force-with-lease`. Código, autor e datas iguais; mudaram os códigos dos
+    commits. Correspondência: 6dbd1dc→0535839, f5a302d→d2b719e, 7983023→5a76df7, 22e62b5→697202c,
+    4c46c56→255683c, e675d80→34d72e0, d0366aa→f2a9b42, 030894a→61617af, dea7291→a25a9e5, 176033f→9ed22f1,
+    022401d→ba119be. Quem tiver cópia antiga: `git fetch` e `git reset --hard origin/main` antes de enviar algo.
+    Novos commits deste projeto não levam mais essa linha.
